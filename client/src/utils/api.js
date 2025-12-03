@@ -16,6 +16,11 @@ export const api = {
     window.open(`${API_BASE_URL}/download?path=${encodeURIComponent(path)}`, '_blank');
   },
 
+  // Get file URL
+  getFileUrl: (path) => {
+    return `${API_BASE_URL}/download?path=${encodeURIComponent(path)}`;
+  },
+
   // Get file content for editor
   getFileContent: async (path) => {
     const response = await axios.get(`${API_BASE_URL}/file-content`, {

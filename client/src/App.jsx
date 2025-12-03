@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Toolbar from './components/Toolbar';
 import FileExplorer from './components/FileExplorer';
 import FileEditor from './components/FileEditor';
+import ImageViewer from './components/ImageViewer';
+import AudioPlayer from './components/AudioPlayer';
 import { api } from './utils/api';
 import './App.css';
 
@@ -12,6 +14,7 @@ const App = () => {
   const [clipboard, setClipboard] = useState(null);
   const [editorFile, setEditorFile] = useState(null);
   const [editorContent, setEditorContent] = useState('');
+  const [mediaFile, setMediaFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [history, setHistory] = useState([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
@@ -63,18 +66,30 @@ const App = () => {
     loadFiles(currentPath);
   };
 
+  const getFileType = (fileName) => {
+    const ext = fileName.split('.').pop().toLowerCase();
+    if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'ico'].includes(ext)) return 'image';
+    if (['mp3', 'wav', 'ogg', 'm4a', 'flac'].includes(ext)) return 'audio';
+    return 'text';
+  };
+
   const handleFileDoubleClick = async (file) => {
     if (file.isDirectory) {
       navigateTo(file.path);
     } else {
-      // Open in editor
-      try {
-        const content = await api.getFileContent(file.path);
-        setEditorFile(file);
-        setEditorContent(content);
-      } catch (error) {
-        console.error('Error opening file:', error);
-        alert('ファイルを開けませんでした: ' + error.message);
+      const type = getFileType(file.name);
+      if (type === 'image' || type === 'audio') {
+        setMediaFile({ ...file, type });
+      } else {
+        // Open in editor
+        try {
+          const content = await api.getFileContent(file.path);
+          setEditorFile(file);
+          setEditorContent(content);
+        } catch (error) {
+          console.error('Error opening file:', error);
+          alert('ファイルを開けませんでした: ' + error.message);
+        }
       }
     }
   };
@@ -251,6 +266,20 @@ const App = () => {
           content={editorContent}
           onSave={handleSaveFile}
           onClose={handleCloseEditor}
+        />
+      )}
+
+      {mediaFile && mediaFile.type === 'image' && (
+        <ImageViewer
+          file={mediaFile}
+          onClose={() => setMediaFile(null)}
+        />
+      )}
+
+      {mediaFile && mediaFile.type === 'audio' && (
+        <AudioPlayer
+          file={mediaFile}
+          onClose={() => setMediaFile(null)}
         />
       )}
 
